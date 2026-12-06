@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Open note</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.15rem; margin-bottom: .2rem; }
+  p.path { color: #777; font-size: .85rem; margin-top: 0; word-break: break-all; }
+  a.btn { display: block; text-align: center; padding: .8rem; margin: .6rem 0; border-radius: .6rem; text-decoration: none; font-weight: 600; }
+  a.obs { background: #7c3aed; color: #fff; }
+  a.gh  { background: #f2f2f2; color: #222; }
+  small { color: #888; }
+</style>
+</head>
+<body>
+<h1 id="title">Opening your note…</h1>
+<p class="path" id="path"></p>
+<a class="btn obs" id="obs" href="#">Open in Obsidian</a>
+<a class="btn gh" id="gh" href="#">View on GitHub instead</a>
+<small>Obsidian opens the note only on devices that have the research-agent vault. GitHub shows the hourly backup (private: sign in as ggannuuu).</small>
+<script>
+  // ?f=Papers/Some Note.md  (path inside the research-agent vault). Built only from encoded parts; nothing is inserted as HTML.
+  const VAULT = "research-agent";
+  const REPO = "https://github.com/ggannuuu/research-agent-vault/blob/main/";
+  const f = (new URLSearchParams(location.search).get("f") || "").replace(/^\/+/, "");
+  const ok = f && !f.split("/").includes("..");
+  const name = (f.split("/").pop() || "").replace(/\.md$/i, "");
+  document.getElementById("title").textContent = ok ? name : "No note given";
+  document.getElementById("path").textContent = ok ? f : "";
+  if (ok) {
+    const obs = "obsidian://open?vault=" + encodeURIComponent(VAULT) + "&file=" + encodeURIComponent(f.replace(/\.md$/i, ""));
+    const gh = REPO + f.split("/").map(encodeURIComponent).join("/");
+    document.getElementById("obs").href = obs;
+    document.getElementById("gh").href = gh;
+    if (!/[?&]stay=1/.test(location.search)) setTimeout(() => { location.href = obs; }, 150);
+  } else {
+    document.getElementById("obs").style.display = "none";
+    document.getElementById("gh").style.display = "none";
+  }
+</script>
+</body>
+</html>
